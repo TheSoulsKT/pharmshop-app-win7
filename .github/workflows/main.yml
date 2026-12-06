@@ -14,7 +14,7 @@ env:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022   # VS 2022: Flutter 3.19 не понимает более новую Visual Studio
     steps:
       - uses: actions/checkout@v4
 
