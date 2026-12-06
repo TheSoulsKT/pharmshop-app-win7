@@ -26,17 +26,24 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Версия из тега
+      - name: Версия и тег релиза
         id: ver
         shell: pwsh
         run: |
           if ($env:GITHUB_REF -like 'refs/tags/*') {
-            $v = ($env:GITHUB_REF_NAME -replace '^[vV]', '') -replace '-win7$', ''
+            # ручной тег: v1.2.3-win7 -> версия 1.2.3
+            $tag = $env:GITHUB_REF_NAME
+            $v = ($tag -replace '^[vV]', '') -replace '-win7$', ''
           } else {
-            $v = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value -split '\+')[0]
+            # пуш в main: major.minor из pubspec + номер запуска -> 1.0.17
+            $base = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value -split '\+')[0]
+            $mm = ($base -split '\.')[0..1] -join '.'
+            $v = "$mm.${{ github.run_number }}"
+            $tag = "v$v-win7"
           }
           "version=$v" >> $env:GITHUB_OUTPUT
-          "Версия: $v"
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "Версия: $v, тег: $tag"
 
       - name: Создать платформу windows
         run: flutter create . --platforms=windows --project-name pharmshop_vpn --org com.pharmshop
@@ -87,11 +94,14 @@ jobs:
             PharmShop-VPN-*-portable.zip
 
       - name: Опубликовать релиз
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: PharmShop VPN ${{ steps.ver.outputs.version }}
+          make_latest: true
+          generate_release_notes: true
           files: |
             PharmShop-VPN-Setup-*.exe
             PharmShop-VPN-Setup-*.exe.sha256
             PharmShop-VPN-*-portable.zip
-          generate_release_notes: true
