@@ -1,0 +1,49 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # нужно для создания релиза
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Создать платформу windows
+        run: flutter create . --platforms=windows
+
+      - name: Зависимости
+        run: flutter pub get
+
+      - name: Тесты
+        run: flutter test
+
+      - name: Сборка
+        run: flutter build windows --release
+
+      - name: Упаковать
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath pharmshop-vpn-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pharmshop-vpn-windows
+          path: pharmshop-vpn-windows.zip
+
+      - name: Релиз (только по тегу)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pharmshop-vpn-windows.zip
