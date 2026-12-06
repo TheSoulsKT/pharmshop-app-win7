@@ -24,6 +24,7 @@
 Анимации и темы оформления из Electron (`fx.js`, `theme.js`, `hero.js`, `splash.js`).
 
 ## Сборка (Windows)
+CI (`.github/workflows/main.yml`) собирает на Flutter 3.19.6 — последней версии с поддержкой Windows 7.
 ```
 flutter create . --platforms=windows   # создаст папку windows
 flutter pub get

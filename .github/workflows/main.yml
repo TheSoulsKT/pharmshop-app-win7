@@ -1,0 +1,96 @@
+name: Build & Release (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']          # релиз: git tag v1.0.0-win7 && git push --tags
+  workflow_dispatch:
+
+permissions:
+  contents: write         # нужно для публикации релиза
+
+env:
+  APP_NAME: pharmshop_vpn # имя из pubspec.yaml (имя exe)
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Flutter 3.19.x (Dart 3.3) — последняя версия с официальной поддержкой Windows 7.
+      # Новее нельзя: движок перестаёт запускаться на семёрке.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.19.6'
+          channel: stable
+          cache: true
+
+      - name: Версия из тега
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/*') {
+            $v = ($env:GITHUB_REF_NAME -replace '^[vV]', '') -replace '-win7$', ''
+          } else {
+            $v = ((Select-String -Path pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value -split '\+')[0]
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "Версия: $v"
+
+      - name: Создать платформу windows
+        run: flutter create . --platforms=windows --project-name pharmshop_vpn --org com.pharmshop
+
+      - name: Иконка и окно без мелькания
+        shell: pwsh
+        run: |
+          Copy-Item assets\app_icon.ico windows\runner\resources\app_icon.ico -Force
+          $f = 'windows\runner\flutter_window.cpp'
+          (Get-Content $f) -replace '^(\s*)this->Show\(\);', '$1// this->Show();' | Set-Content $f
+
+      - run: flutter pub get
+
+      - name: Тесты
+        run: flutter test
+
+      - name: Сборка
+        run: flutter build windows --release --build-name=${{ steps.ver.outputs.version }}
+
+      - name: VC++ рантайм рядом с exe (для чистой Windows 7)
+        shell: pwsh
+        run: |
+          foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
+            $src = Join-Path $env:SystemRoot "System32\$d"
+            if (Test-Path $src) { Copy-Item $src build\windows\x64\runner\Release\ -Force } else { "нет $d" }
+          }
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "PharmShop-VPN-${{ steps.ver.outputs.version }}-portable.zip"
+
+      - name: Установщик (Inno Setup)
+        shell: pwsh
+        run: |
+          iscc /DAppVersion=${{ steps.ver.outputs.version }} installer\setup.iss
+          $exe = "PharmShop-VPN-Setup-${{ steps.ver.outputs.version }}.exe"
+          $h = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$h  $exe" | Set-Content -NoNewline "$exe.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pharmshop-vpn-windows
+          path: |
+            PharmShop-VPN-Setup-*.exe
+            PharmShop-VPN-Setup-*.exe.sha256
+            PharmShop-VPN-*-portable.zip
+
+      - name: Опубликовать релиз
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            PharmShop-VPN-Setup-*.exe
+            PharmShop-VPN-Setup-*.exe.sha256
+            PharmShop-VPN-*-portable.zip
+          generate_release_notes: true

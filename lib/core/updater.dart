@@ -11,7 +11,7 @@ import 'fetchcore.dart' show downloadFile, fetchText, sha256File;
 // Если в релизе нет подходящего установщика, остаётся ручной режим: показывается версия и ссылка на страницу релиза.
 
 /// Репозиторий с релизами.
-const updateRepo = 'TheSoulsKT/pharmshop-app-win';
+const updateRepo = 'TheSoulsKT/pharmshop-app-win7';
 
 /// Релизы этой сборки отличаются суффиксом тега (в Electron-версии для Windows 7 это «-win7»). Пустая строка — любые релизы.
 const updateTagSuffix = '-win7';
