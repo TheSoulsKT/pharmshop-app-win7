@@ -94,7 +94,7 @@ class Badge2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: color.withValues(alpha: .15), borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: color.withOpacity(.15), borderRadius: BorderRadius.circular(8)),
         child: Text(text, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
       );
 }
@@ -112,7 +112,7 @@ class ActionTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-          decoration: BoxDecoration(color: color.withValues(alpha: .10), borderRadius: BorderRadius.circular(14), border: Border.all(color: color.withValues(alpha: .25))),
+          decoration: BoxDecoration(color: color.withOpacity(.10), borderRadius: BorderRadius.circular(14), border: Border.all(color: color.withOpacity(.25))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, color: color, size: 22),
             const SizedBox(height: 6),

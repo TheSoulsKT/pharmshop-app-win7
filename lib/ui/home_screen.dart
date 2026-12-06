@@ -45,8 +45,8 @@ class HomeScreen extends StatelessWidget {
             height: 160,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(colors: [color.withValues(alpha: canConnect ? 1 : .4), color.withValues(alpha: canConnect ? .6 : .25)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-              boxShadow: [BoxShadow(color: color.withValues(alpha: canConnect ? .35 : .1), blurRadius: 40, spreadRadius: 4)],
+              gradient: LinearGradient(colors: [color.withOpacity(canConnect ? 1 : .4), color.withOpacity(canConnect ? .6 : .25)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              boxShadow: [BoxShadow(color: color.withOpacity(canConnect ? .35 : .1), blurRadius: 40, spreadRadius: 4)],
             ),
             child: connecting ? const Center(child: CircularProgressIndicator(color: Colors.white)) : const Icon(Icons.power_settings_new, size: 72, color: Colors.white),
           ),
@@ -97,7 +97,7 @@ class HomeScreen extends StatelessWidget {
           child: Card(
             child: ListTile(
               selected: sv.name == s.selected,
-              selectedTileColor: kAccent.withValues(alpha: .10),
+              selectedTileColor: kAccent.withOpacity(.10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               leading: ServerFlag(sv.name),
               title: Text(cleanServerName(sv.name), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -128,7 +128,7 @@ class _Warn extends StatelessWidget {
         width: double.infinity,
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: kAmber.withValues(alpha: .10), borderRadius: BorderRadius.circular(12), border: Border.all(color: kAmber.withValues(alpha: .35))),
+        decoration: BoxDecoration(color: kAmber.withOpacity(.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: kAmber.withOpacity(.35))),
         child: Text(text, style: const TextStyle(color: kAmber, fontSize: 13)),
       );
 }

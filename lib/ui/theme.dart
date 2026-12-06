@@ -24,7 +24,7 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: kBg,
     canvasColor: kBg,
     dividerColor: kLine,
-    cardTheme: CardThemeData(
+    cardTheme: CardTheme(
       color: kCard,
       elevation: 0,
       margin: EdgeInsets.zero,
@@ -58,7 +58,7 @@ class ErrorBanner extends StatelessWidget {
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: kRed.withValues(alpha: .12), borderRadius: BorderRadius.circular(12), border: Border.all(color: kRed.withValues(alpha: .4))),
+          decoration: BoxDecoration(color: kRed.withOpacity(.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: kRed.withOpacity(.4))),
           child: Text(text, style: const TextStyle(color: kRed, fontSize: 13)),
         );
 }

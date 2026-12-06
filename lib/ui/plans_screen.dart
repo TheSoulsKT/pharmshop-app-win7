@@ -576,7 +576,7 @@ class _BuyState extends State<_Buy> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: p.uuid == plan.uuid ? kAccent : kLine, width: p.uuid == plan.uuid ? 2 : 1)),
             child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              leading: CircleAvatar(backgroundColor: kAccent.withValues(alpha: .15), child: Text('${p.devices}', style: const TextStyle(color: kAccent, fontWeight: FontWeight.w700))),
+              leading: CircleAvatar(backgroundColor: kAccent.withOpacity(.15), child: Text('${p.devices}', style: const TextStyle(color: kAccent, fontWeight: FontWeight.w700))),
               title: Row(children: [
                 Flexible(child: Text(p.name.isEmpty ? 'Тариф' : p.name, style: const TextStyle(fontWeight: FontWeight.w600))),
                 if (p.special || p.popular) Padding(padding: const EdgeInsets.only(left: 8), child: Badge2(p.special ? 'Особый' : 'Популярный', kAmber)),
